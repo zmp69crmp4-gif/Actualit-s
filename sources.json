@@ -1,0 +1,20 @@
+{
+  "rubriques": [
+    {"id": "une", "nom": "À la une", "flux": [
+      {"source": "franceinfo", "url": "https://www.franceinfo.fr/titres.rss"},
+      {"source": "Le Monde", "url": "https://www.lemonde.fr/rss/une.xml"},
+      {"source": "Ouest-France", "url": "https://www.ouest-france.fr/rss-en-continu.xml"},
+      {"source": "Le Figaro", "url": "https://www.lefigaro.fr/rss/figaro_actualites.xml"}
+    ]},
+    {"id": "sante", "nom": "Santé", "flux": [
+      {"source": "Le Monde", "url": "https://www.lemonde.fr/sante/rss_full.xml"},
+      {"source": "Le Figaro", "url": "https://www.lefigaro.fr/rss/figaro_sante.xml"}
+    ]},
+    {"id": "culture", "nom": "Culture", "flux": [
+      {"source": "franceinfo", "url": "https://www.francetvinfo.fr/culture.rss"},
+      {"source": "Le Monde", "url": "https://www.lemonde.fr/culture/rss_full.xml"}
+    ]}
+  ],
+  "max_par_flux": 15,
+  "mots_exclus": ["sponsorisé", "publi-rédactionnel", "publirédactionnel", "contenu partenaire", "bon plan", "bons plans", "code promo", "codes promo", "black friday", "soldes", "partenariat commercial"]
+}

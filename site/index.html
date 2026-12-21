@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mes actualités</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icone-192.png">
+<meta name="theme-color" content="#f3f4f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15171b" media="(prefers-color-scheme: dark)">
+<style>
+:root{color-scheme:light dark;--fond:#f3f4f6;--carte:#fff;--texte:#16181d;--doux:#555b66;--accent:#1b4b8f;--sur:#fff}
+@media(prefers-color-scheme:dark){:root{--fond:#15171b;--carte:#22252b;--texte:#f1f2f4;--doux:#b3b9c4;--accent:#a9c7f5;--sur:#10233f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--texte);font-family:system-ui,Roboto,sans-serif}
+header{position:sticky;top:0;background:var(--fond);z-index:1;padding:14px 16px 10px}
+header>div,main{max-width:640px;margin:auto}
+h1{font-size:1.6rem;margin:0}
+#jour{color:var(--doux);font-size:1.05rem;margin:2px 0 12px}
+nav{display:flex;gap:8px;overflow-x:auto}
+button{font:inherit;font-size:1.1rem;font-weight:600;min-height:48px;padding:0 20px;border:0;border-radius:24px;background:var(--carte);color:var(--texte);white-space:nowrap}
+button[aria-pressed=true]{background:var(--accent);color:var(--sur)}
+main{padding:6px 16px 40px}
+a.carte{display:block;background:var(--carte);color:inherit;text-decoration:none;border-radius:18px;overflow:hidden;margin-bottom:18px}
+a.carte:active{opacity:.75}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.carte img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#8884}
+.carte h2{font-size:1.4rem;line-height:1.3;margin:0;padding:14px 16px 8px;overflow-wrap:anywhere}
+.carte p{margin:0;padding:0 16px 16px;color:var(--doux);font-size:1.05rem}
+.info{font-size:1.2rem;text-align:center;color:var(--doux);padding:30px 10px}
+</style>
+</head>
+<body>
+<header><div><h1>Mes actualités</h1><div id="jour"></div><nav aria-label="Rubriques"></nav></div></header>
+<main><p class="info">Chargement…</p></main>
+<script>
+const nav=document.querySelector('nav'),main=document.querySelector('main');
+let donnees=null,active='une',charge=0;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
+function age(iso){
+  if(!iso)return'';
+  const m=Math.max(0,Math.round((Date.now()-new Date(iso))/6e4));
+  if(m<60)return m<2?"à l'instant":`il y a ${m} min`;
+  if(m<1440)return`il y a ${Math.floor(m/60)} h`;
+  const j=Math.floor(m/1440);return j===1?'hier':`il y a ${j} jours`;
+}
+function afficher(){
+  document.getElementById('jour').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+  const rub=donnees.rubriques.find(r=>r.id===active)||donnees.rubriques[0];
+  nav.replaceChildren(...donnees.rubriques.map(r=>{
+    const b=el('button','',r.nom);b.setAttribute('aria-pressed',r===rub);
+    b.onclick=()=>{active=r.id;afficher();scrollTo(0,0)};return b;
+  }));
+  main.replaceChildren(...rub.articles.map((a,i)=>{
+    const c=el('a','carte');c.href=a.lien;c.target='_blank';c.rel='noopener';
+    if(a.image){
+      const im=el('img');im.alt='';im.referrerPolicy='no-referrer';if(i>1)im.loading='lazy';
+      im.onerror=()=>im.remove();im.src=a.image;c.append(im);
+    }
+    c.append(el('h2','',a.titre),el('p','',[a.source,age(a.date)].filter(Boolean).join(' · ')));
+    return c;
+  }));
+}
+async function charger(){
+  charge=Date.now();
+  try{
+    const r=await fetch('news.json',{cache:'no-cache'});if(!r.ok)throw 0;
+    const d=await r.json();
+    if(donnees&&d.maj===donnees.maj)return;
+    donnees=d;afficher();
+  }catch{
+    if(donnees)return;
+    const b=el('button','','Réessayer');b.onclick=charger;
+    const p=el('p','info','Pas de connexion internet.');p.append(el('br'),el('br'),b);main.replaceChildren(p);
+  }
+}
+charger();
+// Actualise quand on revient dans l'app après plus de 10 minutes
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-charge>6e5)charger()});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
