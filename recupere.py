@@ -53,14 +53,22 @@ def lire_date(s):
         return None
 
 
-def lire_flux(contenu, source, exclus, maximum):
+def contient(phrase, mots):
+    phrase = phrase.lower().replace("’", "'")
+    return any(re.search(r"\b" + re.escape(m) + r"\b", phrase) for m in mots)
+
+
+def lire_flux(contenu, source, exclus, maximum, mots=()):
+    """mots : si la liste est remplie, on ne garde que les articles qui en citent un."""
     maintenant, articles = datetime.now(timezone.utc), []
     for item in ET.fromstring(contenu).iter("item"):
         titre, lien = texte(item, "title"), texte(item, "link")
         if not titre or not lien.startswith(("https://", "http://")):
             continue
-        cherche = (titre + " " + texte(item, "category")).lower()
-        if any(re.search(r"\b" + re.escape(m) + r"\b", cherche) for m in exclus):
+        themes = titre + " " + " ".join(el.text or "" for el in item if el.tag == "category")
+        if contient(themes, exclus):
+            continue
+        if mots and not contient(themes + " " + texte(item, "description"), mots):
             continue
         d = lire_date(texte(item, "pubDate"))
         articles.append({"titre": titre, "lien": lien, "source": source, "image": image(item),
@@ -76,7 +84,8 @@ def main():
         articles, vus = [], set()
         for f in rub["flux"]:
             try:
-                recus = lire_flux(telecharger(f["url"]), f["source"], cfg["mots_exclus"], cfg["max_par_flux"])
+                recus = lire_flux(telecharger(f["url"]), f["source"], cfg["mots_exclus"], cfg["max_par_flux"],
+                                  f.get("mots", ()))
             except Exception as e:  # un journal en panne ne doit pas bloquer les autres
                 print(f"ECHEC  {f['source']} {f['url']} : {e}")
                 continue

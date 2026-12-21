@@ -1,20 +1,153 @@
 {
   "rubriques": [
-    {"id": "une", "nom": "À la une", "flux": [
-      {"source": "franceinfo", "url": "https://www.franceinfo.fr/titres.rss"},
-      {"source": "Le Monde", "url": "https://www.lemonde.fr/rss/une.xml"},
-      {"source": "Ouest-France", "url": "https://www.ouest-france.fr/rss-en-continu.xml"},
-      {"source": "Le Figaro", "url": "https://www.lefigaro.fr/rss/figaro_actualites.xml"}
-    ]},
-    {"id": "sante", "nom": "Santé", "flux": [
-      {"source": "Le Monde", "url": "https://www.lemonde.fr/sante/rss_full.xml"},
-      {"source": "Le Figaro", "url": "https://www.lefigaro.fr/rss/figaro_sante.xml"}
-    ]},
-    {"id": "culture", "nom": "Culture", "flux": [
-      {"source": "franceinfo", "url": "https://www.francetvinfo.fr/culture.rss"},
-      {"source": "Le Monde", "url": "https://www.lemonde.fr/culture/rss_full.xml"}
-    ]}
+    {
+      "id": "une",
+      "nom": "À la une",
+      "flux": [
+        {
+          "source": "franceinfo",
+          "url": "https://www.franceinfo.fr/titres.rss"
+        },
+        {
+          "source": "Le Monde",
+          "url": "https://www.lemonde.fr/rss/une.xml"
+        },
+        {
+          "source": "Le Figaro",
+          "url": "https://www.lefigaro.fr/rss/figaro_actualites.xml"
+        }
+      ]
+    },
+    {
+      "id": "vaucluse",
+      "nom": "Vaucluse",
+      "flux": [
+        {
+          "source": "France 3",
+          "url": "https://france3-regions.franceinfo.fr/provence-alpes-cote-d-azur/vaucluse/rss"
+        },
+        {
+          "source": "Le Dauphiné Libéré",
+          "url": "https://www.ledauphine.com/rss",
+          "mots": [
+            "vaucluse",
+            "avignon",
+            "carpentras",
+            "cavaillon",
+            "pertuis",
+            "bollène",
+            "valréas",
+            "sorgues",
+            "le pontet",
+            "vaison-la-romaine",
+            "l'isle-sur-la-sorgue",
+            "luberon",
+            "ventoux"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "drome-ardeche",
+      "nom": "Drôme-Ardèche",
+      "flux": [
+        {
+          "source": "France 3",
+          "url": "https://france3-regions.franceinfo.fr/auvergne-rhone-alpes/drome/rss"
+        },
+        {
+          "source": "France 3",
+          "url": "https://france3-regions.franceinfo.fr/auvergne-rhone-alpes/ardeche/rss"
+        },
+        {
+          "source": "Le Dauphiné Libéré",
+          "url": "https://www.ledauphine.com/rss",
+          "mots": [
+            "drôme",
+            "ardèche",
+            "valence",
+            "montélimar",
+            "romans-sur-isère",
+            "privas",
+            "aubenas",
+            "annonay",
+            "tournon-sur-rhône",
+            "nyons",
+            "pierrelatte",
+            "crest"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lyon",
+      "nom": "Lyon",
+      "flux": [
+        {
+          "source": "France 3",
+          "url": "https://france3-regions.franceinfo.fr/auvergne-rhone-alpes/rhone/rss"
+        },
+        {
+          "source": "Lyon Capitale",
+          "url": "https://www.lyoncapitale.fr/feed"
+        },
+        {
+          "source": "Le Progrès",
+          "url": "https://www.leprogres.fr/rss",
+          "mots": [
+            "lyon",
+            "villeurbanne",
+            "vénissieux",
+            "bron",
+            "caluire",
+            "vaulx-en-velin",
+            "lyonnais",
+            "lyonnaise"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sante",
+      "nom": "Santé",
+      "flux": [
+        {
+          "source": "Le Monde",
+          "url": "https://www.lemonde.fr/sante/rss_full.xml"
+        },
+        {
+          "source": "Le Figaro",
+          "url": "https://www.lefigaro.fr/rss/figaro_sante.xml"
+        }
+      ]
+    },
+    {
+      "id": "culture",
+      "nom": "Culture",
+      "flux": [
+        {
+          "source": "franceinfo",
+          "url": "https://www.francetvinfo.fr/culture.rss"
+        },
+        {
+          "source": "Le Monde",
+          "url": "https://www.lemonde.fr/culture/rss_full.xml"
+        }
+      ]
+    }
   ],
   "max_par_flux": 15,
-  "mots_exclus": ["sponsorisé", "publi-rédactionnel", "publirédactionnel", "contenu partenaire", "bon plan", "bons plans", "code promo", "codes promo", "black friday", "soldes", "partenariat commercial"]
+  "mots_exclus": [
+    "sponsorisé",
+    "publi-rédactionnel",
+    "publirédactionnel",
+    "contenu partenaire",
+    "bon plan",
+    "bons plans",
+    "code promo",
+    "codes promo",
+    "black friday",
+    "soldes",
+    "partenariat commercial"
+  ]
 }
