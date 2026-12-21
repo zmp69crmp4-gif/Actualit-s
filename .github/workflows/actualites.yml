@@ -1,0 +1,42 @@
+name: Actualités
+on:
+  schedule:
+    - cron: "17,47 * * * *"
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Installer le zip et garder la tâche active
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ls *.zip >/dev/null 2>&1; then
+            unzip -oq "$(ls *.zip | head -n 1)" -d /tmp/app
+            cp -r /tmp/app/actualites/* .
+            rm -f *.zip
+            git add -A
+            git commit -m "Installation de l'app"
+            git push
+          elif [ $(( $(date +%s) - $(git log -1 --format=%ct) )) -gt 2592000 ]; then
+            git commit --allow-empty -m "Maintien de la tâche planifiée"
+            git push
+          fi
+      - run: python3 recupere.py
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploiement
+        uses: actions/deploy-pages@v4
