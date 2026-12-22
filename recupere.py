@@ -1,13 +1,21 @@
-"""Lit les flux RSS de sources.json et écrit site/news.json. Aucune dépendance."""
-import html, json, re, sys, urllib.request
+"""Lit les flux RSS et écrit un news.json par page. Aucune dépendance.
+
+sources.json       -> site/        (première app)
+sources-sport.json -> site/sport/  (deuxième app : mêmes écrans, autres journaux)
+"""
+import functools, html, json, re, shutil, sys, urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 ICI = Path(__file__).parent
+SITE = ICI / "site"
+PAGES = [("sources.json", SITE), ("sources-sport.json", SITE / "sport")]
+COMMUNS = ["index.html", "sw.js", "manifest.json", "icone-192.png", "icone-512.png"]
 
 
+@functools.lru_cache(maxsize=None)  # un flux commun aux deux pages n'est lu qu'une fois
 def telecharger(url):
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (lecteur RSS personnel)"})
     with urllib.request.urlopen(req, timeout=20) as r:
@@ -77,14 +85,16 @@ def lire_flux(contenu, source, exclus, maximum, mots=()):
     return articles[:maximum]
 
 
-def main():
-    cfg = json.loads((ICI / "sources.json").read_text("utf-8"))
+def construire(fichier, dossier):
+    print(f"--- {fichier}")
+    cfg = json.loads((ICI / fichier).read_text("utf-8"))
     rubriques, ok = [], 0
     for rub in cfg["rubriques"]:
         articles, vus = [], set()
         for f in rub["flux"]:
             try:
-                recus = lire_flux(telecharger(f["url"]), f["source"], cfg["mots_exclus"], cfg["max_par_flux"],
+                recus = lire_flux(telecharger(f["url"]), f["source"], cfg["mots_exclus"],
+                                  f.get("max", cfg["max_par_flux"]),
                                   f.get("mots", ()))
             except Exception as e:  # un journal en panne ne doit pas bloquer les autres
                 print(f"ECHEC  {f['source']} {f['url']} : {e}")
@@ -102,8 +112,17 @@ def main():
             rubriques.append({"id": rub["id"], "nom": rub["nom"], "articles": articles})
     if not ok:
         sys.exit("Aucun flux n'a répondu : on garde la version déjà en ligne.")
-    (ICI / "site" / "news.json").write_text(json.dumps(
+    dossier.mkdir(exist_ok=True)
+    if dossier != SITE:
+        for nom in COMMUNS:
+            shutil.copy(SITE / nom, dossier / nom)
+    (dossier / "news.json").write_text(json.dumps(
         {"maj": datetime.now(timezone.utc).isoformat(), "rubriques": rubriques}, ensure_ascii=False), "utf-8")
+
+
+def main():
+    for fichier, dossier in PAGES:
+        construire(fichier, dossier)
 
 
 if __name__ == "__main__":
